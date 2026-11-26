@@ -312,6 +312,7 @@ function ClassesEditor({
 const PRICING_GROUPS = [
   { title: "Regular Memberships", ids: ["regular", "group", "sweat-hearts"] },
   { title: "Provisional Memberships", ids: ["daily-pass", "weekly-pass", "monthly-pass"] },
+  { title: "Student Membership", ids: ["student"] },
 ];
 
 function PricingEditor({

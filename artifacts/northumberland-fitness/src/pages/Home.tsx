@@ -12,7 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
-import { Dumbbell, Activity, Users, HeartPulse, Clock, MapPin, Phone, Mail, ArrowRight, CalendarDays, Tag, ShieldCheck } from "lucide-react";
+import { SOCIAL_LINKS } from "@/lib/social";
+import { Dumbbell, Activity, Users, HeartPulse, Clock, MapPin, Phone, Mail, ArrowRight, CalendarDays, Tag, ShieldCheck, FileSignature } from "lucide-react";
 
 const CONTACT_ENDPOINT = `${import.meta.env.BASE_URL}contact.php`;
 
@@ -53,6 +54,8 @@ type MembershipTier = {
 type MembershipGroup = {
   title: string;
   description?: string;
+  // Highlighted requirement shown under the description.
+  notice?: string;
   hidden?: boolean;
   tiers: MembershipTier[];
 };
@@ -77,6 +80,14 @@ const MEMBERSHIP_GROUPS: MembershipGroup[] = [
       { id: "daily-pass", name: "Daily Pass", price: "15.00", description: "Full access for one day", period: "day", noAnnualFee: true },
       { id: "weekly-pass", name: "Weekly Pass", price: "40.00", description: "Full access for one week", period: "week", noAnnualFee: true },
       { id: "monthly-pass", name: "Monthly Pass", price: "80.00", description: "Full access for one month", period: "month", noAnnualFee: true },
+    ],
+  },
+  {
+    title: "Student Membership",
+    description: "For students aged 10–16.",
+    notice: "A parent or guardian must sign a waiver before the student can start training.",
+    tiers: [
+      { id: "student", name: "Student", price: "40.00", description: "Full access for one student, ages 10–16", fliipId: "72853" },
     ],
   },
   {
@@ -405,6 +416,12 @@ export default function Home() {
               {group.description && (
                 <p className="text-muted-foreground text-center max-w-2xl mx-auto -mt-4 mb-8">{group.description}</p>
               )}
+              {group.notice && (
+                <div className="max-w-sm mx-auto -mt-4 mb-8 flex items-center gap-3 border-l-4 border-primary bg-white p-4 text-left shadow-md">
+                  <FileSignature className="w-6 h-6 shrink-0 text-primary" />
+                  <p className="text-sm text-secondary">{group.notice}</p>
+                </div>
+              )}
               <motion.div
                 className={`grid gap-8 mx-auto ${
                   group.tiers.length === 1
@@ -490,6 +507,49 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Follow Us */}
+      <section id="social" className="py-20 bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4 md:px-6">
+          <motion.div
+            className="max-w-4xl mx-auto text-center"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
+            <motion.h2 variants={itemVariant} className="text-4xl md:text-5xl font-serif uppercase mb-4">
+              Follow Us
+            </motion.h2>
+            <motion.p variants={itemVariant} className="text-lg opacity-90 mb-10 max-w-2xl mx-auto">
+              Catch member highlights, workout tips, events and club news first — follow Northumberland Fitness and
+              join the community.
+            </motion.p>
+            <motion.div variants={itemVariant} className="grid sm:grid-cols-2 gap-6">
+              {SOCIAL_LINKS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-5 bg-white text-secondary p-6 text-left shadow-lg hover:-translate-y-1 transition-transform duration-300"
+                  data-testid={`social-card-${social.name.toLowerCase()}`}
+                >
+                  <div className="w-14 h-14 shrink-0 bg-secondary flex items-center justify-center group-hover:bg-accent transition-colors">
+                    <social.icon className="w-7 h-7 text-white" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xl font-serif uppercase">{social.name}</p>
+                    <p className="text-sm text-muted-foreground break-all">{social.handle}</p>
+                  </div>
+                  <span className="hidden md:inline text-sm font-bold uppercase tracking-wider text-primary">Follow</span>
+                  <ArrowRight className="w-5 h-5 text-primary shrink-0 group-hover:translate-x-1 transition-transform" />
+                </a>
+              ))}
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Contact & Register Split */}
       <section className="bg-secondary text-white">
         <div className="grid lg:grid-cols-2">
@@ -532,6 +592,21 @@ export default function Home() {
                     <h4 className="font-bold uppercase text-sm text-white/60">Email</h4>
                     <p>contact@northumberlandfitness.com</p>
                   </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  {SOCIAL_LINKS.map((social) => (
+                    <a
+                      key={social.name}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Northumberland Fitness on ${social.name}`}
+                      className="w-12 h-12 bg-white/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors"
+                    >
+                      <social.icon className="w-6 h-6" />
+                    </a>
+                  ))}
+                  <p className="text-white/80">Message us on social media too!</p>
                 </div>
               </motion.div>
 
@@ -622,6 +697,20 @@ export default function Home() {
                 }}
               >
                 {item}
+              </a>
+            ))}
+          </div>
+          <div className="flex justify-center gap-4 mb-6">
+            {SOCIAL_LINKS.map((social) => (
+              <a
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Northumberland Fitness on ${social.name}`}
+                className="w-10 h-10 bg-secondary text-white flex items-center justify-center hover:bg-primary transition-colors"
+              >
+                <social.icon className="w-5 h-5" />
               </a>
             ))}
           </div>

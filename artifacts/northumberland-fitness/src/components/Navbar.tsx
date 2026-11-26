@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { MEMBER_ACCOUNTS_ENABLED, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { SOCIAL_LINKS } from "@/lib/social";
 import logoSrc from "@assets/northumberland_logo.png";
 
 
@@ -110,6 +111,21 @@ export default function Navbar() {
               {link.label}
             </button>
           ))}
+          <div className="flex items-center gap-3 pl-2 border-l border-border">
+            {SOCIAL_LINKS.map((social) => (
+              <a
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Northumberland Fitness on ${social.name}`}
+                className="text-secondary hover:text-primary transition-colors duration-200"
+                data-testid={`nav-social-${social.name.toLowerCase()}`}
+              >
+                <social.icon size={18} />
+              </a>
+            ))}
+          </div>
           {MEMBER_ACCOUNTS_ENABLED && (
             <Link
               href={user ? "/account" : "/login"}
@@ -162,6 +178,20 @@ export default function Navbar() {
                 {user ? user.firstName : "Login"}
               </Link>
             )}
+            <div className="flex items-center gap-5 pt-2">
+              {SOCIAL_LINKS.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-secondary hover:text-primary transition-colors"
+                >
+                  <social.icon size={20} />
+                  {social.name}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       )}
