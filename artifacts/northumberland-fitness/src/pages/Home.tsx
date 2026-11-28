@@ -87,7 +87,7 @@ const MEMBERSHIP_GROUPS: MembershipGroup[] = [
     description: "For students aged 10–16.",
     notice: "A parent or guardian must sign a waiver before the student can start training.",
     tiers: [
-      { id: "student", name: "Student", price: "40.00", description: "Full access for one student, ages 10–16", fliipId: "72853" },
+      { id: "student", name: "Student", price: "35.00", description: "Full access for one student, ages 10–16", fliipId: "72853" },
     ],
   },
   {

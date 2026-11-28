@@ -86,7 +86,7 @@ export const DEFAULT_CONTENT = {
     { id: "daily-pass", name: "Daily Pass", price: "15.00", description: "Full access for one day", link: "" },
     { id: "weekly-pass", name: "Weekly Pass", price: "40.00", description: "Full access for one week", link: "" },
     { id: "monthly-pass", name: "Monthly Pass", price: "80.00", description: "Full access for one month", link: "" },
-    { id: "student", name: "Student", price: "40.00", description: "Full access for one student, ages 10–16", link: "" },
+    { id: "student", name: "Student", price: "35.00", description: "Full access for one student, ages 10–16", link: "" },
   ],
 };
 
