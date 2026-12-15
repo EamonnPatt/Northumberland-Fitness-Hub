@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AdminHeader from "@/components/AdminHeader";
 import ProvisionalMemberships from "@/components/ProvisionalMemberships";
+import ClassSignups from "@/components/ClassSignups";
 import { apiFetch } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -123,6 +124,7 @@ export default function Admin() {
         <Tabs defaultValue="provisional">
           <TabsList className="mb-6 flex-wrap h-auto">
             <TabsTrigger value="provisional">Provisional Memberships</TabsTrigger>
+            <TabsTrigger value="class-signups">Class Sign-ups</TabsTrigger>
             <TabsTrigger value="hours">Club Hours</TabsTrigger>
             <TabsTrigger value="hero">Homepage Text</TabsTrigger>
             <TabsTrigger value="classes">Class Timetable</TabsTrigger>
@@ -132,6 +134,10 @@ export default function Admin() {
 
           <TabsContent value="provisional">
             <ProvisionalMemberships pricing={content.pricing} />
+          </TabsContent>
+
+          <TabsContent value="class-signups">
+            <ClassSignups />
           </TabsContent>
 
           <TabsContent value="hours">

@@ -52,6 +52,17 @@ const SCHEMA = [
     KEY provisional_end_date (end_date),
     KEY provisional_created_at (created_at)
   ) DEFAULT CHARSET=utf8mb4`,
+  // Website sign-ups for the classes listed in classSchedule.js.
+  `CREATE TABLE IF NOT EXISTS class_signups (
+    id CHAR(24) NOT NULL PRIMARY KEY,
+    session_id VARCHAR(64) NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    phone VARCHAR(40) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    created_at DATETIME(3) NOT NULL,
+    UNIQUE KEY class_signups_session_email (session_id, email),
+    KEY class_signups_created_at (created_at)
+  ) DEFAULT CHARSET=utf8mb4`,
 ];
 
 // CREATE TABLE IF NOT EXISTS leaves existing tables alone, so columns added

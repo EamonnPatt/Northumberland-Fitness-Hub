@@ -9,6 +9,7 @@ import authRoutes from "./routes/auth.js";
 import contentRoutes from "./routes/content.js";
 import adminRoutes from "./routes/admin.js";
 import contactRoutes from "./routes/contact.js";
+import classRoutes from "./routes/classes.js";
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "")
   .split(",")
@@ -66,6 +67,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/content", contentRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/contact", contactRoutes);
+app.use("/api/classes", classRoutes);
 app.use("/api", (_req, res) => res.status(404).json({ ok: false, message: "Not found." }));
 // The frontend posts its forms to /contact.php (the old cPanel handler), so
 // the same frontend build works on both the static cPanel site and here.

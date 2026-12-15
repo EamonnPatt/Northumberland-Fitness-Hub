@@ -11,6 +11,10 @@ export const MEMBER_ACCOUNTS_ENABLED = false;
 // panel. Flip to false once the real timetable is ready to show them.
 export const TIMETABLE_COMING_SOON = true;
 
+// Free Class Day banner at the top of every page; it hides itself once this moment passes
+// (midnight Eastern after the free day). Set to "" to hide it now.
+export const FREE_CLASS_BANNER_UNTIL = "2026-12-17T00:00:00-05:00";
+
 // Hides the "Specialized Programs" section and its navbar/footer links. Flip to true to show it again.
 export const SHOW_PROGRAMS = false;
 

@@ -159,3 +159,54 @@
   }
 }
 
+
+@layer components {
+  .free-class-banner {
+    @apply relative block overflow-hidden text-center py-2 px-4 text-white cursor-pointer transition-[filter] duration-200 hover:brightness-110;
+    background-color: #2f6b12;
+    border-bottom: 4px solid hsl(var(--secondary));
+  }
+
+  /* Diagonal stripes that drift slowly behind the text. One stripe cycle is 40px wide. */
+  .free-class-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0 -40px;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgb(255 255 255 / 0.08) 0 14.14px,
+      transparent 14.14px 28.28px
+    );
+    animation: free-class-banner-stripes 3s linear infinite;
+    pointer-events: none;
+  }
+
+  .free-class-banner-title {
+    @apply text-lg sm:text-xl md:text-2xl font-bold uppercase tracking-[0.08em] sm:tracking-[0.12em];
+    font-family: var(--app-font-serif, inherit);
+  }
+
+  /* White tag with slanted ends, in the site's navy. */
+  .free-class-banner-date {
+    @apply px-3 sm:px-4 py-0.5 text-sm sm:text-base md:text-lg font-bold uppercase tracking-wide sm:tracking-wider;
+    font-family: var(--app-font-serif, inherit);
+    background-color: #fff;
+    color: hsl(var(--secondary));
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+
+  .free-class-banner-sub {
+    @apply mt-1 text-xs md:text-sm font-medium normal-case tracking-wide;
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .free-class-banner::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes free-class-banner-stripes {
+  to { transform: translateX(40px); }
+}

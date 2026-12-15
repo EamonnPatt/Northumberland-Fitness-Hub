@@ -3,16 +3,20 @@ import { Menu, X, UserRound } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import { MEMBER_ACCOUNTS_ENABLED, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { FREE_CLASS_BANNER_UNTIL, MEMBER_ACCOUNTS_ENABLED, SHOW_PROGRAMS } from "@/lib/site-mode";
 import { SOCIAL_LINKS } from "@/lib/social";
 import logoSrc from "@assets/northumberland_logo.png";
 
+
+// Checked when the page loads, so the banner is gone for anyone visiting after the free day.
+const SHOW_FREE_CLASS_BANNER = Boolean(FREE_CLASS_BANNER_UNTIL) && Date.now() < Date.parse(FREE_CLASS_BANNER_UNTIL);
 
 const NAV_LINKS = [
   { label: "Home", id: "home" },
   { label: "About Us", id: "about" },
   { label: "Mission & Vision", id: "mission" },
   ...(SHOW_PROGRAMS ? [{ label: "Programs", id: "programs" }] : []),
+  { label: "Classes", id: "timetable" },
   { label: "Club Hours", id: "hours" },
   { label: "Memberships", id: "pricing" },
   { label: "Contact", id: "contact" },
@@ -81,6 +85,26 @@ export default function Navbar() {
         isScrolled ? "bg-white shadow-lg" : "bg-white/95 backdrop-blur-sm"
       )}
     >
+      {/* Free Class Day banner: scrolls to the class sign-up form. */}
+      {SHOW_FREE_CLASS_BANNER && (
+        <a
+          href="/#timetable"
+          onClick={(event) => {
+            event.preventDefault();
+            handleNavClick("timetable");
+          }}
+          className="free-class-banner"
+          data-testid="free-class-banner"
+        >
+          <span className="relative z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span className="free-class-banner-title">Free Class Day</span>
+            <span className="free-class-banner-date">Wednesday, December 16 · 6 PM</span>
+          </span>
+          <span className="free-class-banner-sub relative z-10 block">
+            Our first class is free for everyone — tap here to reserve your spot!
+          </span>
+        </a>
+      )}
       <div className="container mx-auto px-4 md:px-6 py-2 flex items-center justify-between">
         <div
           className="cursor-pointer shrink-0"
