@@ -20,6 +20,9 @@ export type ClassSession = {
 
 const GYM_TIME_ZONE = "America/Toronto";
 
+// Online waiver everyone signs before taking a class.
+export const WAIVER_URL = "https://sign.northumberlandfitness.com/";
+
 // Shown in the gym's time zone whatever the visitor's computer is set to.
 export function formatClassDay(startsAt: string) {
   return new Date(startsAt).toLocaleDateString("en-CA", {
@@ -110,6 +113,12 @@ function SessionCard({ session, onUpdated }: { session: ClassSession; onUpdated:
             <p className="text-muted-foreground">
               {formatClassDay(session.startsAt)} at {formatClassTime(session.startsAt)}
             </p>
+            <p className="text-secondary">To enjoy classes, please sign the waiver before you come in.</p>
+            <Button asChild className="rounded-none uppercase font-bold tracking-wider">
+              <a href={WAIVER_URL} target="_blank" rel="noopener noreferrer" data-testid="class-signup-waiver">
+                Sign the Waiver
+              </a>
+            </Button>
             <Button variant="outline" className="rounded-none uppercase font-bold tracking-wider" onClick={() => setDone("")}>
               Sign up someone else
             </Button>

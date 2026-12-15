@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSlider from "@/components/HeroSlider";
 import MembershipFaq from "@/components/MembershipFaq";
-import ClassSchedule from "@/components/ClassSchedule";
+import ClassSchedule, { WAIVER_URL } from "@/components/ClassSchedule";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -32,7 +32,7 @@ const DEFAULT_HOURS = [
 
 type ClassRow = { name: string; day: string; time: string; instructor: string };
 
-const FLIIP_BUY_URL = "https://northumberland.fliipapp.com/user/register/buy_membership/1";
+const FLIIP_BUY_URL ="https://northumberland.fliipapp.com/user/register/buy_membership/1";
 
 // Charged once a year per member on top of the monthly price.
 const ANNUAL_FEE = 45;
@@ -393,6 +393,22 @@ export default function Home() {
               ))}
             </motion.div>
             )}
+            <a
+              href={WAIVER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group max-w-3xl mx-auto mt-12 flex flex-wrap sm:flex-nowrap items-center gap-4 border-l-8 border-primary bg-muted p-5 text-left shadow-md hover:-translate-y-0.5 transition-transform"
+              data-testid="class-waiver-link"
+            >
+              <FileSignature className="w-8 h-8 shrink-0 text-primary" />
+              <p className="flex-1 text-secondary">
+                <span className="font-bold uppercase">To enjoy classes, please sign the waiver</span> before your
+                first class.
+              </p>
+              <span className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-primary">
+                Sign the Waiver <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </span>
+            </a>
           </div>
         </section>
 
