@@ -32,6 +32,8 @@
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-muted-border: var(--muted-border);
 
+  --color-festive: hsl(var(--festive));
+
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-accent-border: var(--accent-border);
@@ -88,6 +90,9 @@
 
   --accent: 210 75% 48%;
   --accent-foreground: 0 0% 100%;
+
+  /* Christmas red for the holiday theme. */
+  --festive: 355 72% 42%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
@@ -205,6 +210,70 @@
       animation: none;
     }
   }
+}
+
+/* Christmas theme: on while <html> has the "christmas" class (see lib/holiday.ts). */
+@layer components {
+  .holiday-banner {
+    background-color: hsl(var(--festive));
+  }
+
+  /* Red and white candy-cane stripe under the navbar. */
+  .candy-stripe {
+    height: 6px;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      hsl(var(--festive)) 0 8px,
+      #fff 8px 14px,
+      hsl(var(--primary)) 14px 22px,
+      #fff 22px 28px
+    );
+  }
+
+  /* The short bar under each section heading turns red and green. */
+  .christmas .section-rule {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      hsl(var(--festive)) 0 8px,
+      hsl(var(--primary)) 8px 16px
+    );
+  }
+
+  .snowfall {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .snowflake {
+    position: absolute;
+    top: -12px;
+    border-radius: 9999px;
+    background: #fff;
+    /* A faint navy edge so flakes still show over white sections. */
+    box-shadow: 0 0 2px 0.5px rgb(30 58 110 / 0.35);
+    animation-name: snowflake-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @media (max-width: 640px) {
+    .snowflake:nth-child(n + 19) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snowfall {
+      display: none;
+    }
+  }
+}
+
+@keyframes snowflake-fall {
+  to { transform: translate(var(--drift, 0px), 105vh); }
 }
 
 @keyframes free-class-banner-stripes {

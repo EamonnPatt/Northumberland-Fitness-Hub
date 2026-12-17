@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { HOLIDAY_HOURS, MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { HOLIDAY_RANGE, IS_CHRISTMAS, REGULAR_HOURS_RETURN, SHOW_HOLIDAY_HOURS } from "@/lib/holiday";
 
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
@@ -16,7 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { apiFetch } from "@/lib/api";
 import { SOCIAL_LINKS } from "@/lib/social";
-import { Dumbbell, Activity, Users, HeartPulse, Clock, MapPin, Phone, Mail, ArrowRight, CalendarDays, Tag, ShieldCheck, FileSignature } from "lucide-react";
+import { Dumbbell, Activity, Users, HeartPulse, Clock, MapPin, Phone, Mail, ArrowRight, CalendarDays, Tag, ShieldCheck, FileSignature, Gift, Snowflake } from "lucide-react";
 
 const CONTACT_ENDPOINT = `${import.meta.env.BASE_URL}contact.php`;
 
@@ -216,7 +217,7 @@ export default function Home() {
             <motion.h2 variants={itemVariant} className="text-4xl md:text-5xl font-serif text-secondary mb-6">
               Welcome to Northumberland Fitness
             </motion.h2>
-            <motion.div variants={itemVariant} className="w-24 h-2 bg-primary mx-auto mb-8"></motion.div>
+            <motion.div variants={itemVariant} className="section-rule w-24 h-2 bg-primary mx-auto mb-8"></motion.div>
             <motion.p variants={itemVariant} className="text-lg md:text-xl text-muted-foreground leading-relaxed">
               Welcome to Northumberland Fitness, a modern fitness club built for real people, real goals, and real progress. We combine a clean, well-maintained environment with high-quality equipment, a friendly team, and a supportive community that keeps you motivated every step of the way.
             </motion.p>
@@ -317,7 +318,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-16">
             <h2 className="text-4xl md:text-5xl font-serif text-secondary mb-4">Specialized Programs</h2>
-            <div className="w-24 h-2 bg-primary mx-auto"></div>
+            <div className="section-rule w-24 h-2 bg-primary mx-auto"></div>
           </div>
 
           <motion.div 
@@ -358,9 +359,19 @@ export default function Home() {
               <h2 className="text-4xl md:text-5xl font-serif text-secondary mb-4 flex items-center justify-center gap-3">
                 <CalendarDays className="w-8 h-8 text-primary" /> Class Schedule
               </h2>
-              <div className="w-24 h-2 bg-primary mx-auto"></div>
+              <div className="section-rule w-24 h-2 bg-primary mx-auto"></div>
             </div>
             <div className="space-y-16">
+              <div
+                className="max-w-3xl mx-auto flex flex-wrap sm:flex-nowrap items-center gap-4 bg-primary text-primary-foreground p-5 shadow-md"
+                data-testid="classes-free-notice"
+              >
+                <Gift className="w-9 h-9 shrink-0" />
+                <p className="text-lg">
+                  <span className="font-serif text-2xl uppercase tracking-wide block">All classes are free</span>
+                  Open to everyone, members and non-members alike. No membership needed.
+                </p>
+              </div>
               <ClassSchedule />
               <ClassTypes types={classTypes} />
               <ClassCalendar classes={classes} />
@@ -391,7 +402,7 @@ export default function Home() {
             <h2 className="text-4xl md:text-5xl font-serif text-secondary mb-4 flex items-center justify-center gap-3">
               <Tag className="w-8 h-8 text-primary" /> Membership Plans
             </h2>
-            <div className="w-24 h-2 bg-primary mx-auto mb-6"></div>
+            <div className="section-rule w-24 h-2 bg-primary mx-auto mb-6"></div>
             <p className="text-muted-foreground">Prices shown before 13% HST.</p>
             <div
               className="max-w-2xl mx-auto mt-8 flex items-center gap-4 border-l-8 border-primary bg-white p-5 text-left shadow-md"
@@ -476,28 +487,58 @@ export default function Home() {
       {/* Club Hours */}
       <section id="hours" className="py-24 bg-muted">
         <div className="container mx-auto px-4 md:px-6">
-          <motion.div 
-            className="max-w-3xl mx-auto bg-white p-8 md:p-12 shadow-xl border-t-8 border-primary"
+          <motion.div
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
           >
-            <motion.div variants={itemVariant} className="text-center mb-10">
+            <motion.div variants={itemVariant} className="text-center mb-12">
               <h2 className="text-4xl md:text-5xl font-serif text-secondary mb-4 flex items-center justify-center gap-3">
                 <Clock className="w-8 h-8 text-primary" /> Club Hours
               </h2>
+              <div className="section-rule w-24 h-2 bg-primary mx-auto mb-6"></div>
               <p className="text-muted-foreground">Train on your schedule. We're open when you need us.</p>
             </motion.div>
 
-            <motion.div variants={itemVariant} className="space-y-4">
-              {hours.map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center py-4 border-b border-border last:border-0">
-                  <span className="text-lg font-semibold text-secondary">{item.day}</span>
-                  <span className="text-lg text-accent font-medium">{item.hours}</span>
+            <div
+              className={
+                SHOW_HOLIDAY_HOURS ? "max-w-6xl mx-auto grid lg:grid-cols-2 gap-8 items-stretch" : "max-w-3xl mx-auto"
+              }
+            >
+              <motion.div variants={itemVariant} className="bg-white p-8 md:p-12 shadow-xl border-t-8 border-primary">
+                <h3 className="text-3xl font-serif text-secondary mb-6">Regular Hours</h3>
+                <div className="space-y-4">
+                  {hours.map((item, idx) => (
+                    <div key={idx} className="flex justify-between items-center py-4 border-b border-border last:border-0">
+                      <span className="text-lg font-semibold text-secondary">{item.day}</span>
+                      <span className="text-lg text-accent font-medium">{item.hours}</span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </motion.div>
+              </motion.div>
+
+              {SHOW_HOLIDAY_HOURS && (
+                <motion.div
+                  variants={itemVariant}
+                  className="relative overflow-hidden bg-secondary text-white p-8 md:p-12 shadow-xl border-t-8 border-festive flex flex-col"
+                  data-testid="holiday-hours"
+                >
+                  <Snowflake className="absolute -right-10 -bottom-10 w-56 h-56 text-white/5" aria-hidden="true" />
+                  <h3 className="text-3xl font-serif text-white mb-2 flex items-center gap-3">
+                    <Snowflake className="w-7 h-7 text-primary" /> Holiday Hours
+                  </h3>
+                  <p className="text-white/80 mb-10">{HOLIDAY_RANGE}</p>
+                  <div className="flex-1 flex flex-col items-center justify-center text-center py-6 border-y border-white/15">
+                    <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary mb-3">Every Day</p>
+                    <p className="text-4xl md:text-5xl font-serif uppercase">{HOLIDAY_HOURS.hours}</p>
+                  </div>
+                  <p className="text-white/80 mt-8">
+                    Regular hours return {REGULAR_HOURS_RETURN}. Happy holidays from all of us at Northumberland Fitness!
+                  </p>
+                </motion.div>
+              )}
+            </div>
           </motion.div>
         </div>
       </section>
@@ -709,6 +750,12 @@ export default function Home() {
               </a>
             ))}
           </div>
+          {IS_CHRISTMAS && (
+            <p className="flex items-center justify-center gap-3 mb-4 font-serif text-xl uppercase tracking-wider text-festive">
+              <Snowflake className="w-5 h-5 text-primary" /> Merry Christmas &amp; Happy New Year
+              <Snowflake className="w-5 h-5 text-primary" />
+            </p>
+          )}
           <p className="text-sm">© 2026 Northumberland Fitness. All Rights Reserved.</p>
         </div>
       </footer>

@@ -59,7 +59,8 @@ function RequestDialog({ classType, onClose }: { classType: ClassType | null; on
             <DialogHeader>
               <DialogTitle className="text-2xl font-serif uppercase text-secondary">Request {classType?.name}</DialogTitle>
               <DialogDescription>
-                Let us know you'd like this class on the schedule and when suits you. We'll get back to you by email.
+                Classes are free for everyone, members or not. Let us know you'd like this class on the schedule and
+                when suits you, and we'll get back to you by email.
               </DialogDescription>
             </DialogHeader>
             <form className="space-y-4" onSubmit={handleSubmit}>
@@ -141,6 +142,9 @@ export default function ClassTypes({ types }: { types: ClassType[] }) {
               className="w-72 shrink-0 snap-start flex flex-col bg-secondary text-white border-t-8 border-primary p-6 shadow-lg"
               data-testid="class-type"
             >
+              <span className="self-start mb-3 px-2 py-0.5 bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider">
+                Free · Open to everyone
+              </span>
               <h4 className="text-2xl font-serif uppercase text-white mb-2">{type.name}</h4>
               {type.description && <p className="text-white/80 mb-6">{type.description}</p>}
               <Button

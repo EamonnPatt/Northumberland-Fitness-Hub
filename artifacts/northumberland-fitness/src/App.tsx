@@ -11,6 +11,10 @@ import Register from "@/pages/Register";
 import Account from "@/pages/Account";
 import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
+import Snowfall from "@/components/Snowfall";
+import { IS_CHRISTMAS } from "@/lib/holiday";
+
+if (IS_CHRISTMAS) document.documentElement.classList.add("christmas");
 
 const queryClient = new QueryClient();
 
@@ -30,19 +34,22 @@ function AdminRouter() {
 
 function MemberRouter() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      {MEMBER_ACCOUNTS_ENABLED && <Route path="/login" component={Login} />}
-      {MEMBER_ACCOUNTS_ENABLED && <Route path="/register" component={Register} />}
-      {MEMBER_ACCOUNTS_ENABLED && (
-        <Route path="/account">
-          <ProtectedRoute>
-            <Account />
-          </ProtectedRoute>
-        </Route>
-      )}
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      {IS_CHRISTMAS && <Snowfall />}
+      <Switch>
+        <Route path="/" component={Home} />
+        {MEMBER_ACCOUNTS_ENABLED && <Route path="/login" component={Login} />}
+        {MEMBER_ACCOUNTS_ENABLED && <Route path="/register" component={Register} />}
+        {MEMBER_ACCOUNTS_ENABLED && (
+          <Route path="/account">
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
+          </Route>
+        )}
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 

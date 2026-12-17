@@ -3,7 +3,8 @@ import { Menu, X, UserRound } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
-import { FREE_CLASS_BANNER_UNTIL, MEMBER_ACCOUNTS_ENABLED, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { FREE_CLASS_BANNER_UNTIL, HOLIDAY_HOURS, MEMBER_ACCOUNTS_ENABLED, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { HOLIDAY_RANGE_SHORT, IS_CHRISTMAS, SHOW_HOLIDAY_HOURS } from "@/lib/holiday";
 import { SOCIAL_LINKS } from "@/lib/social";
 import logoSrc from "@assets/northumberland_logo.png";
 
@@ -105,6 +106,28 @@ export default function Navbar() {
           </span>
         </a>
       )}
+      {/* Christmas banner with the holiday hours: scrolls to Club Hours. */}
+      {IS_CHRISTMAS && SHOW_HOLIDAY_HOURS && !SHOW_FREE_CLASS_BANNER && (
+        <a
+          href="/#hours"
+          onClick={(event) => {
+            event.preventDefault();
+            handleNavClick("hours");
+          }}
+          className="free-class-banner holiday-banner"
+          data-testid="holiday-banner"
+        >
+          <span className="relative z-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <span className="free-class-banner-title">Happy Holidays</span>
+            <span className="free-class-banner-date">
+              Holiday Hours {HOLIDAY_HOURS.hours.replace(/:00/g, "")} Daily
+            </span>
+          </span>
+          <span className="free-class-banner-sub relative z-10 block">
+            {HOLIDAY_RANGE_SHORT} · Classes are free for everyone, members or not
+          </span>
+        </a>
+      )}
       <div className="container mx-auto px-4 md:px-6 py-2 flex items-center justify-between">
         <div
           className="cursor-pointer shrink-0"
@@ -171,6 +194,8 @@ export default function Navbar() {
           {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
       </div>
+
+      {IS_CHRISTMAS && <div className="candy-stripe" />}
 
       {/* Mobile Nav */}
       {isMobileMenuOpen && (

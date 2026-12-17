@@ -19,3 +19,11 @@ export const MEMBERSHIP_SALES_URL = "https://northumberland.fliipapp.com/user/re
 
 // FLiiP checkout for the Individual membership, which the navbar banner sends visitors to.
 export const INDIVIDUAL_MEMBERSHIP_URL = "https://northumberland.fliipapp.com/user/register/buy_membership/1/72022";
+
+// Holiday hours, shown beside the regular hours until the last day ends. Dates are gym-local
+// (Eastern) and inclusive.
+export const HOLIDAY_HOURS = { from: "2026-12-21", to: "2027-01-07", hours: "8:00 AM — 8:00 PM" };
+
+// Christmas look on the public site (red accents, falling snow, holiday banner) until this
+// moment. Set to "" to turn it off now.
+export const CHRISTMAS_THEME_UNTIL = "2027-01-08T00:00:00-05:00";

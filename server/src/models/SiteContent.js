@@ -110,9 +110,9 @@ export const DEFAULT_CONTENT = {
   ],
   classes: [],
   classTypes: [
-    { name: "HIIT Blast", description: "High-intensity intervals that build strength and conditioning." },
-    { name: "Spin", description: "Indoor cycling to music, for every fitness level." },
-    { name: "Mobility & Core", description: "Stretching, mobility work and core strength." },
+    { name: "Zumba", description: "Dance-based cardio workout set to upbeat music." },
+    { name: "Yoga", description: "Flexibility, balance and breathing for every level." },
+    { name: "Pilates", description: "Core strength, posture and controlled movement." },
   ],
   pricing: [
     { id: "regular", name: "Individual", price: "60.00", description: "Full access for one member", link: "" },
