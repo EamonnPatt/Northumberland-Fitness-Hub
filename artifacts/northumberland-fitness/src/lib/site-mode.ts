@@ -24,6 +24,15 @@ export const INDIVIDUAL_MEMBERSHIP_URL = "https://northumberland.fliipapp.com/us
 // (Eastern) and inclusive.
 export const HOLIDAY_HOURS = { from: "2026-12-21", to: "2027-01-07", hours: "8:00 AM — 8:00 PM" };
 
+// Days inside the holiday period with their own hours, listed under the holiday hours.
+export const HOLIDAY_EXCEPTIONS = [
+  { name: "Christmas Eve", date: "Dec 24", hours: "8:00 AM — 12:00 PM" },
+  { name: "Christmas Day", date: "Dec 25", hours: "Closed" },
+  { name: "Boxing Day", date: "Dec 26", hours: "8:00 AM — 8:00 PM" },
+  { name: "New Year's Eve", date: "Dec 31", hours: "8:00 AM — 2:00 PM" },
+  { name: "New Year's Day", date: "Jan 1", hours: "8:00 AM — 8:00 PM" },
+];
+
 // Christmas look on the public site (red accents, falling snow, holiday banner) until this
 // moment. Set to "" to turn it off now.
 export const CHRISTMAS_THEME_UNTIL = "2027-01-08T00:00:00-05:00";

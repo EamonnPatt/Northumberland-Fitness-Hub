@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { HOLIDAY_HOURS, MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { HOLIDAY_EXCEPTIONS, HOLIDAY_HOURS, MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS } from "@/lib/site-mode";
 import { HOLIDAY_RANGE, IS_CHRISTMAS, REGULAR_HOURS_RETURN, SHOW_HOLIDAY_HOURS } from "@/lib/holiday";
 
 import { motion } from "framer-motion";
@@ -529,11 +529,24 @@ export default function Home() {
                     <Snowflake className="w-7 h-7 text-primary" /> Holiday Hours
                   </h3>
                   <p className="text-white/80 mb-10">{HOLIDAY_RANGE}</p>
-                  <div className="flex-1 flex flex-col items-center justify-center text-center py-6 border-y border-white/15">
+                  <div className="flex flex-col items-center justify-center text-center py-6 border-y border-white/15">
                     <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary mb-3">Every Day</p>
                     <p className="text-4xl md:text-5xl font-serif uppercase">{HOLIDAY_HOURS.hours}</p>
                   </div>
-                  <p className="text-white/80 mt-8">
+                  <div className="flex-1 pt-6 text-primary" data-testid="holiday-exceptions">
+                    <p className="text-sm font-bold uppercase tracking-[0.2em] mb-3">Except for</p>
+                    <ul className="space-y-2">
+                      {HOLIDAY_EXCEPTIONS.map((day) => (
+                        <li key={day.date} className="flex justify-between gap-4 text-lg">
+                          <span className="font-semibold">
+                            {day.name} <span className="font-normal opacity-80">· {day.date}</span>
+                          </span>
+                          <span className="font-medium text-right">{day.hours}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <p className="text-white/80 mt-8 pt-6 border-t border-white/15">
                     Regular hours return {REGULAR_HOURS_RETURN}. Happy holidays from all of us at Northumberland Fitness!
                   </p>
                 </motion.div>
