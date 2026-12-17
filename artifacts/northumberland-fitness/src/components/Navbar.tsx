@@ -124,7 +124,7 @@ export default function Navbar() {
             </span>
           </span>
           <span className="free-class-banner-sub relative z-10 block">
-            {HOLIDAY_RANGE_SHORT} · Classes are free for everyone, members or not
+            {HOLIDAY_RANGE_SHORT}
           </span>
         </a>
       )}
