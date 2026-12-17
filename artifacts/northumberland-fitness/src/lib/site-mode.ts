@@ -7,10 +7,6 @@ export const IS_ADMIN_SITE = import.meta.env.VITE_ADMIN_SITE === "true";
 // hidden. Flip to true to bring back /login, /register and /account.
 export const MEMBER_ACCOUNTS_ENABLED = false;
 
-// Shows "Coming Soon" in place of the class timetable, even if classes are saved in the admin
-// panel. Flip to false once the real timetable is ready to show them.
-export const TIMETABLE_COMING_SOON = true;
-
 // Free Class Day banner at the top of every page; it hides itself once this moment passes
 // (midnight Eastern after the free day). Set to "" to hide it now.
 export const FREE_CLASS_BANNER_UNTIL = "2026-12-17T00:00:00-05:00";

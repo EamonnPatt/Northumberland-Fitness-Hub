@@ -10,9 +10,9 @@ router.get("/", async (_req, res) => {
 });
 
 router.put("/", requireAuth, requireAdmin, async (req, res, next) => {
-  const { hero, hours, classes, pricing } = req.body || {};
+  const { hero, hours, classes, classTypes, pricing } = req.body || {};
   try {
-    await saveSiteContent({ hero, hours, classes, pricing });
+    await saveSiteContent({ hero, hours, classes, classTypes, pricing });
     const content = await getOrCreateSiteContent();
     res.json({ ok: true, content });
   } catch (err) {

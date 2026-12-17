@@ -23,13 +23,16 @@ import { Plus, Trash2 } from "lucide-react";
 
 type HeroSlide = { title: string; subtitle: string; image: string };
 type HoursRow = { day: string; hours: string };
-type ClassRow = { name: string; day: string; time: string; instructor: string };
+// A scheduled class on the calendar: date is YYYY-MM-DD, time is 24-hour HH:MM.
+type ClassRow = { name: string; date: string; time: string; instructor: string };
+type ClassTypeRow = { name: string; description: string };
 type PricingTier = { id: string; name: string; price: string; description: string; link: string };
 
 type SiteContent = {
   hero: HeroSlide[];
   hours: HoursRow[];
   classes: ClassRow[];
+  classTypes: ClassTypeRow[];
   pricing: PricingTier[];
 };
 
@@ -127,7 +130,7 @@ export default function Admin() {
             <TabsTrigger value="class-signups">Class Sign-ups</TabsTrigger>
             <TabsTrigger value="hours">Club Hours</TabsTrigger>
             <TabsTrigger value="hero">Homepage Text</TabsTrigger>
-            <TabsTrigger value="classes">Class Timetable</TabsTrigger>
+            <TabsTrigger value="classes">Classes</TabsTrigger>
             <TabsTrigger value="pricing">Pricing</TabsTrigger>
             <TabsTrigger value="members">Members</TabsTrigger>
           </TabsList>
@@ -148,9 +151,15 @@ export default function Admin() {
             <HeroEditor slides={content.hero} saving={saving} onSave={(hero) => saveContent({ ...content, hero })} />
           </TabsContent>
 
-          <TabsContent value="classes">
+          <TabsContent value="classes" className="space-y-8">
+            <ClassTypesEditor
+              rows={content.classTypes}
+              saving={saving}
+              onSave={(classTypes) => saveContent({ ...content, classTypes })}
+            />
             <ClassesEditor
               rows={content.classes}
+              types={content.classTypes}
               saving={saving}
               onSave={(classes) => saveContent({ ...content, classes })}
             />
@@ -263,53 +272,150 @@ function HeroEditor({
   );
 }
 
-function ClassesEditor({
+function ClassTypesEditor({
   rows,
   saving,
   onSave,
 }: {
+  rows: ClassTypeRow[];
+  saving: boolean;
+  onSave: (rows: ClassTypeRow[]) => void;
+}) {
+  const [draft, setDraft] = useState(rows);
+
+  function update(idx: number, patch: Partial<ClassTypeRow>) {
+    setDraft((d) => d.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
+  }
+
+  return (
+    <div className="space-y-3">
+      <h2 className="text-xl font-serif text-secondary uppercase">Class Types</h2>
+      <p className="text-sm text-muted-foreground">
+        Shown side by side on the site, each with a Request This Class button that emails the gym.
+      </p>
+      <Card className="border-none shadow-lg">
+        <CardContent className="p-6 space-y-3">
+          {draft.map((row, idx) => (
+            <div key={idx} className="grid sm:grid-cols-[14rem_1fr_auto] gap-3 items-center">
+              <Input
+                placeholder="Class name"
+                value={row.name}
+                onChange={(e) => update(idx, { name: e.target.value })}
+                data-testid={`class-type-name-${idx}`}
+              />
+              <Input
+                placeholder="Short description"
+                value={row.description}
+                onChange={(e) => update(idx, { description: e.target.value })}
+              />
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setDraft((d) => d.filter((_, i) => i !== idx))}
+                data-testid={`remove-class-type-${idx}`}
+              >
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </div>
+          ))}
+          <Button variant="outline" onClick={() => setDraft((d) => [...d, { name: "", description: "" }])}>
+            <Plus className="w-4 h-4 mr-2" /> Add Class Type
+          </Button>
+          <SaveBar saving={saving} onSave={() => onSave(draft)} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function ClassesEditor({
+  rows,
+  types,
+  saving,
+  onSave,
+}: {
   rows: ClassRow[];
+  types: ClassTypeRow[];
   saving: boolean;
   onSave: (rows: ClassRow[]) => void;
 }) {
   const [draft, setDraft] = useState(rows);
+  // Saved entries come back sorted by date, so pick that order up. Keyed on the
+  // saved text, so saving the class types doesn't reset unsaved calendar edits.
+  const saved = JSON.stringify(rows);
+  useEffect(() => setDraft(JSON.parse(saved)), [saved]);
 
   function update(idx: number, patch: Partial<ClassRow>) {
     setDraft((d) => d.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   }
 
   return (
-    <Card className="border-none shadow-lg">
-      <CardContent className="p-6 space-y-3">
-        {draft.map((row, idx) => (
-          <div key={idx} className="grid sm:grid-cols-5 gap-3 items-center">
-            <Input placeholder="Class name" value={row.name} onChange={(e) => update(idx, { name: e.target.value })} />
-            <Input placeholder="Day" value={row.day} onChange={(e) => update(idx, { day: e.target.value })} />
-            <Input placeholder="Time" value={row.time} onChange={(e) => update(idx, { time: e.target.value })} />
-            <Input
-              placeholder="Instructor"
-              value={row.instructor}
-              onChange={(e) => update(idx, { instructor: e.target.value })}
-            />
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => setDraft((d) => d.filter((_, i) => i !== idx))}
-              data-testid={`remove-class-${idx}`}
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          </div>
-        ))}
-        <Button
-          variant="outline"
-          onClick={() => setDraft((d) => [...d, { name: "", day: "", time: "", instructor: "" }])}
-        >
-          <Plus className="w-4 h-4 mr-2" /> Add Class
-        </Button>
-        <SaveBar saving={saving} onSave={() => onSave(draft)} />
-      </CardContent>
-    </Card>
+    <div className="space-y-3">
+      <h2 className="text-xl font-serif text-secondary uppercase">Class Calendar</h2>
+      <p className="text-sm text-muted-foreground">
+        Each class you add shows on that day of the calendar on the site. Times are gym time (Eastern).
+      </p>
+      <Card className="border-none shadow-lg">
+        <CardContent className="p-6 space-y-3">
+          {draft.length === 0 && <p className="text-muted-foreground">No classes scheduled.</p>}
+          {draft.map((row, idx) => {
+            const names = types.map((t) => t.name).filter(Boolean);
+            if (row.name && !names.includes(row.name)) names.push(row.name);
+            return (
+              <div key={idx} className="grid sm:grid-cols-[1fr_10rem_8rem_1fr_auto] gap-3 items-center">
+                <Select value={row.name} onValueChange={(name) => update(idx, { name })}>
+                  <SelectTrigger data-testid={`class-name-${idx}`}>
+                    <SelectValue placeholder="Class" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {names.map((name) => (
+                      <SelectItem key={name} value={name}>
+                        {name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  type="date"
+                  value={row.date}
+                  onChange={(e) => update(idx, { date: e.target.value })}
+                  data-testid={`class-date-${idx}`}
+                />
+                <Input
+                  type="time"
+                  value={row.time}
+                  onChange={(e) => update(idx, { time: e.target.value })}
+                  data-testid={`class-time-${idx}`}
+                />
+                <Input
+                  placeholder="Instructor (optional)"
+                  value={row.instructor}
+                  onChange={(e) => update(idx, { instructor: e.target.value })}
+                />
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setDraft((d) => d.filter((_, i) => i !== idx))}
+                  data-testid={`remove-class-${idx}`}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            );
+          })}
+          <Button
+            variant="outline"
+            disabled={types.length === 0}
+            onClick={() => setDraft((d) => [...d, { name: types[0]?.name ?? "", date: "", time: "", instructor: "" }])}
+            data-testid="add-class"
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Class
+          </Button>
+          {types.length === 0 && <p className="text-sm text-muted-foreground">Add a class type above first.</p>}
+          <SaveBar saving={saving} onSave={() => onSave(draft)} />
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 

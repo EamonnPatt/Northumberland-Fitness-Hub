@@ -183,8 +183,8 @@ function SessionCard({ session, onUpdated }: { session: ClassSession; onUpdated:
 }
 
 // Upcoming classes from /api/classes with a sign-up form for each. Renders
-// nothing when there are none, so the timetable below can take over.
-export default function ClassSchedule({ onLoaded }: { onLoaded?: (count: number) => void }) {
+// nothing when there are none.
+export default function ClassSchedule() {
   const [sessions, setSessions] = useState<ClassSession[] | null>(null);
 
   useEffect(() => {
@@ -192,10 +192,6 @@ export default function ClassSchedule({ onLoaded }: { onLoaded?: (count: number)
       .then((data) => setSessions(Array.isArray(data.sessions) ? data.sessions : []))
       .catch(() => setSessions([]));
   }, []);
-
-  useEffect(() => {
-    if (sessions) onLoaded?.(sessions.length);
-  }, [sessions, onLoaded]);
 
   if (!sessions) {
     return (

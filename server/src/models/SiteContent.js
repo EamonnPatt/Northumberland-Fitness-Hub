@@ -3,12 +3,34 @@ import { pool } from "../db.js";
 const CONTENT_KEY = "site";
 
 // Fields each section's items keep; required ones must be non-empty strings.
+// `classes` is the class calendar: one entry per scheduled class, with `date`
+// as YYYY-MM-DD and `time` as 24-hour HH:MM (gym-local). `classTypes` are the
+// kinds of class shown above the calendar, each with a request button.
 const SECTIONS = {
   hero: { title: true, subtitle: false, image: true },
   hours: { day: true, hours: true },
-  classes: { name: true, day: true, time: true, instructor: false },
+  classes: { name: true, date: true, time: true, instructor: false },
+  classTypes: { name: true, description: false },
   pricing: { id: true, name: true, price: true, description: false, link: false },
 };
+
+// Database column for each section.
+const COLUMNS = { hero: "hero", hours: "hours", classes: "classes", classTypes: "class_types", pricing: "pricing" };
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function isValidDate(value) {
+  if (!DATE_PATTERN.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+// Calendar entries saved before the calendar existed were weekly rows
+// ({ day: "Monday" }); they have no date, so they are dropped.
+function isCalendarEntry(item) {
+  return isValidDate(item?.date ?? "") && TIME_PATTERN.test(item?.time ?? "");
+}
 
 export class ContentValidationError extends Error {
   status = 422;
@@ -28,6 +50,12 @@ function cleanSection(name, items) {
       }
       clean[field] = value == null ? "" : String(value).trim();
     }
+    if (name === "classes" && !isValidDate(clean.date)) {
+      throw new ContentValidationError(`${clean.name}: pick a date for the class.`);
+    }
+    if (name === "classes" && !TIME_PATTERN.test(clean.time)) {
+      throw new ContentValidationError(`${clean.name} on ${clean.date}: pick a start time.`);
+    }
     if (name === "pricing" && clean.link && !/^https?:\/\//i.test(clean.link)) {
       throw new ContentValidationError(`${clean.name || `pricing item ${index + 1}`}: the link must start with http:// or https://.`);
     }
@@ -35,12 +63,18 @@ function cleanSection(name, items) {
   });
 }
 
+function sortCalendar(entries) {
+  return [...entries].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+}
+
 function rowToContent(row) {
   return {
     key: row.content_key,
     hero: JSON.parse(row.hero),
     hours: JSON.parse(row.hours),
-    classes: JSON.parse(row.classes),
+    classes: sortCalendar(JSON.parse(row.classes).filter(isCalendarEntry)),
+    // NULL until class types are first saved.
+    classTypes: row.class_types ? JSON.parse(row.class_types) : DEFAULT_CONTENT.classTypes,
     pricing: withDefaultTiers(JSON.parse(row.pricing)),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -74,10 +108,11 @@ export const DEFAULT_CONTENT = {
     { day: "Saturday", hours: "8:00 AM — 9:00 PM" },
     { day: "Sunday", hours: "8:00 AM — 9:00 PM" },
   ],
-  classes: [
-    { name: "HIIT Blast", day: "Monday", time: "6:00 PM", instructor: "TBD" },
-    { name: "Spin", day: "Wednesday", time: "7:00 AM", instructor: "TBD" },
-    { name: "Mobility & Core", day: "Friday", time: "5:30 PM", instructor: "TBD" },
+  classes: [],
+  classTypes: [
+    { name: "HIIT Blast", description: "High-intensity intervals that build strength and conditioning." },
+    { name: "Spin", description: "Indoor cycling to music, for every fitness level." },
+    { name: "Mobility & Core", description: "Stretching, mobility work and core strength." },
   ],
   pricing: [
     { id: "regular", name: "Individual", price: "60.00", description: "Full access for one member", link: "" },
@@ -105,19 +140,22 @@ export async function getOrCreateSiteContent() {
   return getOrCreateSiteContent();
 }
 
-// Replaces the given sections (hero, hours, classes, pricing); sections left
+// Replaces the given sections (hero, hours, classes, classTypes, pricing); sections left
 // out keep their current value. `createdAt`/`updatedAt` are only passed when
 // importing existing content.
 export async function saveSiteContent(sections, { onlyIfMissing = false, createdAt, updatedAt } = {}) {
   const now = new Date();
   const values = {};
   for (const name of Object.keys(SECTIONS)) {
-    if (sections[name] !== undefined) values[name] = JSON.stringify(cleanSection(name, sections[name]));
+    if (sections[name] === undefined) continue;
+    let items = cleanSection(name, sections[name]);
+    if (name === "classes") items = sortCalendar(items);
+    values[COLUMNS[name]] = JSON.stringify(items);
   }
   if (onlyIfMissing) {
     const row = {
       content_key: CONTENT_KEY,
-      ...Object.fromEntries(Object.keys(SECTIONS).map((name) => [name, "[]"])),
+      ...Object.fromEntries(Object.keys(SECTIONS).map((name) => [COLUMNS[name], "[]"])),
       ...values,
       created_at: createdAt || now,
       updated_at: updatedAt || now,

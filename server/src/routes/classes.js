@@ -2,7 +2,8 @@ import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { CLASS_SESSIONS, findSession, isListed, isOpen } from "../classSchedule.js";
 import { countSignups, createSignup, deleteSignup, listSignups } from "../models/ClassSignup.js";
-import { sendToGym } from "../utils/gymMail.js";
+import { getOrCreateSiteContent } from "../models/SiteContent.js";
+import { gymMailConfigured, sendToGym } from "../utils/gymMail.js";
 
 function formatStart(startsAt) {
   return new Date(startsAt).toLocaleString("en-US", {
@@ -66,6 +67,65 @@ router.get("/", async (_req, res, next) => {
       .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
       .map((session) => publicSession(session, counts[session.id] || 0));
     res.json({ ok: true, sessions });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const requestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, message: "Too many requests from this device. Please try again in a few minutes." },
+});
+
+// Single-line text with CR/LF removed, so it can't add mail headers.
+const oneLine = (value) => (typeof value === "string" ? value.replace(/[\r\n]+/g, " ").trim() : "");
+
+// "Request this class" on a class type: emails the gym inbox so staff can
+// schedule it. Nothing is saved; the visitor's address is the Reply-To.
+router.post("/requests", requestLimiter, async (req, res, next) => {
+  try {
+    const body = req.body || {};
+    const classType = oneLine(body.classType);
+    const name = oneLine(body.name).replace(/\s+/g, " ");
+    const email = oneLine(body.email).toLowerCase();
+    const phone = oneLine(body.phone);
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+
+    const { classTypes } = await getOrCreateSiteContent();
+    const type = classTypes.find((item) => item.name.toLowerCase() === classType.toLowerCase());
+    if (!type) return res.status(404).json({ ok: false, message: "That class isn't offered right now." });
+    if (!name) return res.status(422).json({ ok: false, message: "Please enter your name." });
+    if (name.length > 120) return res.status(422).json({ ok: false, message: "Name is too long." });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
+      return res.status(422).json({ ok: false, message: "Please enter a valid email address." });
+    }
+    if (phone.length > 40) return res.status(422).json({ ok: false, message: "Phone number is too long." });
+    if (message.length > 1000) return res.status(422).json({ ok: false, message: "Please keep your note under 1000 characters." });
+
+    if (!gymMailConfigured()) {
+      console.error("Class request submitted but neither RESEND_API_KEY/MAIL_FROM nor SMTP_HOST is configured.");
+      return res.status(500).json({ ok: false, message: "Could not send your request. Please try again later." });
+    }
+    try {
+      await sendToGym({
+        senderName: name,
+        replyTo: email,
+        subject: `Class request: ${type.name} — ${name}`,
+        text:
+          `Someone asked for a class to be scheduled on the website.\n\n` +
+          `Class: ${type.name}\n\n` +
+          `Name: ${name}\nEmail: ${email}\nPhone: ${phone || "(not given)"}\n\n` +
+          `When works for them:\n${message || "(no preference given)"}\n\n` +
+          `Reply to this email to answer them. Add the class to the calendar in the admin panel under Classes.\n`,
+      });
+    } catch (err) {
+      console.error("Failed to email class request:", err);
+      return res.status(500).json({ ok: false, message: "Could not send your request. Please try again later." });
+    }
+    res.json({ ok: true, message: "Thanks! We've got your request and will be in touch." });
   } catch (err) {
     next(err);
   }

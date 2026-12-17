@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS, TIMETABLE_COMING_SOON } from "@/lib/site-mode";
+import { MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS } from "@/lib/site-mode";
 
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSlider from "@/components/HeroSlider";
 import MembershipFaq from "@/components/MembershipFaq";
 import ClassSchedule, { WAIVER_URL } from "@/components/ClassSchedule";
+import ClassTypes, { type ClassType } from "@/components/ClassTypes";
+import ClassCalendar, { type CalendarClass } from "@/components/ClassCalendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,8 +31,6 @@ const DEFAULT_HOURS = [
   { day: "Saturday", hours: "8:00 AM — 9:00 PM" },
   { day: "Sunday", hours: "8:00 AM — 9:00 PM" },
 ];
-
-type ClassRow = { name: string; day: string; time: string; instructor: string };
 
 const FLIIP_BUY_URL ="https://northumberland.fliipapp.com/user/register/buy_membership/1";
 
@@ -124,10 +124,9 @@ export default function Home() {
   const [contactForm, setContactForm] = useState(emptyContactForm);
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [hours, setHours] = useState(DEFAULT_HOURS);
-  const [classes, setClasses] = useState<ClassRow[]>([]);
+  const [classes, setClasses] = useState<CalendarClass[]>([]);
+  const [classTypes, setClassTypes] = useState<ClassType[]>([]);
   const [pricing, setPricing] = useState<PricingOverride[]>([]);
-  // Number of upcoming classes open for sign-up (null while loading).
-  const [upcomingClasses, setUpcomingClasses] = useState<number | null>(null);
 
   useEffect(() => {
     apiFetch("/api/content")
@@ -136,6 +135,7 @@ export default function Home() {
           setHours(data.content.hours);
         }
         if (Array.isArray(data.content?.classes)) setClasses(data.content.classes);
+        if (Array.isArray(data.content?.classTypes)) setClassTypes(data.content.classTypes);
         if (Array.isArray(data.content?.pricing)) setPricing(data.content.pricing);
       })
       .catch(() => {
@@ -350,8 +350,8 @@ export default function Home() {
       </section>
       )}
 
-      {/* Class Schedule — upcoming classes with sign-up forms, then the weekly timetable from the admin
-          panel ("Coming Soon" until it's ready, unless there are classes to sign up for). */}
+      {/* Class Schedule — upcoming classes with sign-up forms, then the class types (each with a
+          request button) and the calendar of scheduled classes, both edited in the admin panel. */}
       <section id="timetable" className="py-24 bg-white">
           <div className="container mx-auto px-4 md:px-6">
             <div className="text-center mb-16">
@@ -360,39 +360,11 @@ export default function Home() {
               </h2>
               <div className="w-24 h-2 bg-primary mx-auto"></div>
             </div>
-            <ClassSchedule onLoaded={setUpcomingClasses} />
-            {TIMETABLE_COMING_SOON || classes.length === 0 ? (
-              upcomingClasses === 0 ? (
-                <p
-                  className="max-w-3xl mx-auto py-10 px-6 text-center bg-muted border-l-4 border-primary text-2xl font-serif uppercase tracking-wider text-secondary"
-                  data-testid="timetable-coming-soon"
-                >
-                  Coming Soon
-                </p>
-              ) : null
-            ) : (
-            <motion.div
-              className="max-w-3xl mx-auto space-y-4 mt-16"
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: "-100px" }}
-              variants={staggerContainer}
-            >
-              {classes.map((cls, idx) => (
-                <motion.div
-                  key={idx}
-                  variants={itemVariant}
-                  className="flex flex-wrap justify-between items-center gap-2 py-4 px-6 bg-muted border-l-4 border-primary"
-                >
-                  <div>
-                    <p className="text-lg font-semibold text-secondary">{cls.name}</p>
-                    {cls.instructor && <p className="text-sm text-muted-foreground">with {cls.instructor}</p>}
-                  </div>
-                  <span className="text-accent font-medium">{cls.day} · {cls.time}</span>
-                </motion.div>
-              ))}
-            </motion.div>
-            )}
+            <div className="space-y-16">
+              <ClassSchedule />
+              <ClassTypes types={classTypes} />
+              <ClassCalendar classes={classes} />
+            </div>
             <a
               href={WAIVER_URL}
               target="_blank"

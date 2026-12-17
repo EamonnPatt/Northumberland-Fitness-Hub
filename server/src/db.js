@@ -26,6 +26,7 @@ const SCHEMA = [
     hero LONGTEXT NOT NULL,
     hours LONGTEXT NOT NULL,
     classes LONGTEXT NOT NULL,
+    class_types LONGTEXT NULL,
     pricing LONGTEXT NOT NULL,
     created_at DATETIME(3) NOT NULL,
     updated_at DATETIME(3) NOT NULL
@@ -70,6 +71,7 @@ const SCHEMA = [
 const ADDED_COLUMNS = [
   { table: "provisional_memberships", column: "employee", definition: "VARCHAR(100) NOT NULL DEFAULT '' AFTER notes" },
   { table: "provisional_memberships", column: "confirmation", definition: "VARCHAR(20) NOT NULL DEFAULT '' AFTER employee" },
+  { table: "site_content", column: "class_types", definition: "LONGTEXT NULL AFTER classes" },
 ];
 
 async function addMissingColumns() {

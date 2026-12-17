@@ -35,7 +35,9 @@ if (content) {
   if (rows[0].n > 0) {
     console.log("Skipped site content (already in MySQL).");
   } else {
-    await saveSiteContent(content, {
+    // The old weekly timetable rows have no dates, so they don't fit the class calendar.
+    const { classes: _weeklyTimetable, ...sections } = content;
+    await saveSiteContent(sections, {
       onlyIfMissing: true,
       createdAt: new Date(content.createdAt),
       updatedAt: new Date(content.updatedAt),
