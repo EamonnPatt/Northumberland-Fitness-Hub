@@ -4,9 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { CheckCircle2, Send } from "lucide-react";
+import { CalendarDays, CheckCircle2, Send } from "lucide-react";
+import { formatClassClock } from "@/components/ClassCalendar";
+import { CLASS_PRICES, ZUMBA_SCHEDULE } from "@/lib/site-mode";
 
 export type ClassType = { name: string; description: string };
+
+// Zumba runs weekly, so its card shows the schedule instead of a request button.
+const isZumba = (type: ClassType) => type.name.trim().toLowerCase() === ZUMBA_SCHEDULE.name.toLowerCase();
 
 const emptyForm = { name: "", email: "", phone: "", message: "" };
 
@@ -59,8 +64,8 @@ function RequestDialog({ classType, onClose }: { classType: ClassType | null; on
             <DialogHeader>
               <DialogTitle className="text-2xl font-serif uppercase text-secondary">Request {classType?.name}</DialogTitle>
               <DialogDescription>
-                Classes are free for everyone, members or not. Let us know you'd like this class on the schedule and
-                when suits you, and we'll get back to you by email.
+                Classes are free for members and {CLASS_PRICES.nonMember} for non-members. Let us know you'd like this
+                class on the schedule and when suits you, and we'll get back to you by email.
               </DialogDescription>
             </DialogHeader>
             <form className="space-y-4" onSubmit={handleSubmit}>
@@ -143,18 +148,32 @@ export default function ClassTypes({ types }: { types: ClassType[] }) {
               data-testid="class-type"
             >
               <span className="self-start mb-3 px-2 py-0.5 bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider">
-                Free · Open to everyone
+                Free for members · {CLASS_PRICES.nonMember} non-members
               </span>
               <h4 className="text-2xl font-serif uppercase text-white mb-2">{type.name}</h4>
               {type.description && <p className="text-white/80 mb-6">{type.description}</p>}
-              <Button
-                variant="outline"
-                className="mt-auto rounded-none uppercase font-bold tracking-wider bg-transparent text-white border-primary hover:bg-primary hover:text-primary-foreground"
-                onClick={() => setRequesting(type)}
-                data-testid="class-type-request"
-              >
-                <Send className="w-4 h-4 mr-2" /> Request This Class
-              </Button>
+              {isZumba(type) ? (
+                <div className="mt-auto border-t border-white/20 pt-4 space-y-2" data-testid="zumba-schedule">
+                  <p className="flex items-center gap-2 font-bold uppercase tracking-wider text-white">
+                    <CalendarDays className="w-4 h-4 text-primary shrink-0" />
+                    {ZUMBA_SCHEDULE.dayLabel} at {formatClassClock(ZUMBA_SCHEDULE.time)}
+                  </p>
+                  <p className="text-sm text-white/80">Every week, starting {ZUMBA_SCHEDULE.startsLabel}</p>
+                  <p className="text-sm text-white/80">
+                    <span className="font-bold text-white">Members:</span> {CLASS_PRICES.member} ·{" "}
+                    <span className="font-bold text-white">Non-members:</span> {CLASS_PRICES.nonMember}
+                  </p>
+                </div>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="mt-auto rounded-none uppercase font-bold tracking-wider bg-transparent text-white border-primary hover:bg-primary hover:text-primary-foreground"
+                  onClick={() => setRequesting(type)}
+                  data-testid="class-type-request"
+                >
+                  <Send className="w-4 h-4 mr-2" /> Request This Class
+                </Button>
+              )}
             </div>
           ))}
         </div>

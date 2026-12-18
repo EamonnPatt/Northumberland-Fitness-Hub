@@ -20,6 +20,24 @@ export function formatClassClock(time: string) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// Adds a weekly class (ZUMBA_SCHEDULE in lib/site-mode.ts) to the admin's calendar entries
+// for a year from its start, skipping any day the admin already has that class on.
+export function withWeeklyClass(
+  classes: CalendarClass[],
+  weekly: { name: string; weekday: number; time: string; starts: string },
+): CalendarClass[] {
+  const name = weekly.name.toLowerCase();
+  const taken = new Set(classes.filter((cls) => cls.name.trim().toLowerCase() === name).map((cls) => cls.date));
+  const extra: CalendarClass[] = [];
+  const day = new Date(`${weekly.starts}T00:00:00Z`);
+  while (day.getUTCDay() !== weekly.weekday) day.setUTCDate(day.getUTCDate() + 1);
+  for (let week = 0; week < 52; week++, day.setUTCDate(day.getUTCDate() + 7)) {
+    const date = day.toISOString().slice(0, 10);
+    if (!taken.has(date)) extra.push({ name: weekly.name, date, time: weekly.time, instructor: "" });
+  }
+  return [...classes, ...extra].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+}
+
 function monthLabel(year: number, month: number) {
   return new Date(Date.UTC(year, month, 1)).toLocaleDateString("en-CA", { timeZone: "UTC", month: "long", year: "numeric" });
 }

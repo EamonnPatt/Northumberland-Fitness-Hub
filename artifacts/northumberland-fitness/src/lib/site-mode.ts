@@ -33,6 +33,21 @@ export const HOLIDAY_EXCEPTIONS = [
   { name: "New Year's Day", date: "Jan 1", hours: "8:00 AM — 8:00 PM" },
 ];
 
+// What every class costs, shown on the class cards and the notice above them.
+export const CLASS_PRICES = { member: "Free", nonMember: "$10" };
+
+// Weekly Zumba. Its class card shows this schedule in place of a request button, and the
+// class calendar lists it every week from `starts` (a gym-local YYYY-MM-DD on `weekday`,
+// 0 = Sunday … 6 = Saturday). `time` is 24-hour HH:MM.
+export const ZUMBA_SCHEDULE = {
+  name: "Zumba",
+  weekday: 3,
+  dayLabel: "Wednesdays",
+  time: "18:00",
+  starts: "2027-01-06",
+  startsLabel: "January 6",
+};
+
 // Christmas look on the public site (red accents, falling snow, holiday banner) until this
 // moment. Set to "" to turn it off now.
 export const CHRISTMAS_THEME_UNTIL = "2027-01-08T00:00:00-05:00";

@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
-import { HOLIDAY_EXCEPTIONS, HOLIDAY_HOURS, MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS } from "@/lib/site-mode";
+import { HOLIDAY_EXCEPTIONS, HOLIDAY_HOURS, MEMBER_ACCOUNTS_ENABLED, MEMBERSHIP_SALES_URL, SHOW_PROGRAMS, CLASS_PRICES, ZUMBA_SCHEDULE } from "@/lib/site-mode";
 import { HOLIDAY_RANGE, IS_CHRISTMAS, REGULAR_HOURS_RETURN, SHOW_HOLIDAY_HOURS } from "@/lib/holiday";
 
 import { motion } from "framer-motion";
@@ -9,7 +9,7 @@ import HeroSlider from "@/components/HeroSlider";
 import MembershipFaq from "@/components/MembershipFaq";
 import ClassSchedule, { WAIVER_URL } from "@/components/ClassSchedule";
 import ClassTypes, { type ClassType } from "@/components/ClassTypes";
-import ClassCalendar, { type CalendarClass } from "@/components/ClassCalendar";
+import ClassCalendar, { formatClassClock, withWeeklyClass, type CalendarClass } from "@/components/ClassCalendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -128,6 +128,7 @@ export default function Home() {
   const [classes, setClasses] = useState<CalendarClass[]>([]);
   const [classTypes, setClassTypes] = useState<ClassType[]>([]);
   const [pricing, setPricing] = useState<PricingOverride[]>([]);
+  const calendarClasses = useMemo(() => withWeeklyClass(classes, ZUMBA_SCHEDULE), [classes]);
 
   useEffect(() => {
     apiFetch("/api/content")
@@ -368,13 +369,14 @@ export default function Home() {
               >
                 <Gift className="w-9 h-9 shrink-0" />
                 <p className="text-lg">
-                  <span className="font-serif text-2xl uppercase tracking-wide block">All classes are free</span>
-                  Open to everyone, members and non-members alike. No membership needed.
+                  <span className="font-serif text-2xl uppercase tracking-wide block">Classes are free for members</span>
+                  Non-members are welcome for {CLASS_PRICES.nonMember} a class. Weekly Zumba starts in January:{" "}
+                  {ZUMBA_SCHEDULE.dayLabel} at {formatClassClock(ZUMBA_SCHEDULE.time)}.
                 </p>
               </div>
               <ClassSchedule />
               <ClassTypes types={classTypes} />
-              <ClassCalendar classes={classes} />
+              <ClassCalendar classes={calendarClasses} />
             </div>
             <a
               href={WAIVER_URL}
